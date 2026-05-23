@@ -16,6 +16,7 @@ Offline Stitch Canvas Explorer is a local HTML workspace viewer for browsing pro
 | File | Purpose |
 | --- | --- |
 | `viewer.html` | Main application page |
+| `index.html` | Redirect page for GitHub Pages |
 | `app.js` | Canvas, scanning, sidebar, layout, and interaction logic |
 | `styles.css` | Application styling |
 | `run-workspace.ps1` | PowerShell local server and workspace scanner |
@@ -80,6 +81,18 @@ http://localhost:8080/stitch-canvas-explorer/viewer.html
 ```
 
 The PowerShell launcher is the recommended option because it opens the shorter `/viewer.html` URL.
+
+## GitHub Pages
+
+GitHub Pages can host the static app UI. After deployment, open:
+
+```text
+https://your-username.github.io/stitch-canvas-explorer/
+```
+
+`index.html` redirects this URL to `viewer.html`.
+
+Local workspace scanning through `/api/scan` only works when running the local PowerShell or Node server.
 
 ## Troubleshooting
 
