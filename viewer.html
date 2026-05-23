@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Offline Stitch Design Canvas</title>
+  <link rel="stylesheet" href="styles.css?v=1.2.1">
+</head>
+<body>
+
+  <div id="app-layout">
+    
+    <!-- TOP BAR -->
+    <header id="topbar">
+      <div class="topbar-section">
+        <div class="app-title">
+          <!-- Figma/Stitch Styled Hexagon/Diamond Logo -->
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+          </svg>
+          STITCH CANVAS
+        </div>
+        
+        <div class="hud-divider"></div>
+        
+        <!-- Home / Dashboard Trigger -->
+        <button id="btn-show-dashboard" class="toolbar-btn" data-tooltip="Show Dashboard Home">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+            <polyline points="9 22 9 12 15 12 15 22"/>
+          </svg>
+          Home
+        </button>
+
+        <!-- Toggle Left Sidebar Button -->
+        <button id="btn-toggle-left-sidebar" class="toolbar-btn" data-tooltip="Toggle Left Sidebar (Ctrl+\)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+            <line x1="9" y1="3" x2="9" y2="21"/>
+          </svg>
+        </button>
+        
+        <!-- Open Folder Trigger -->
+        <button id="btn-open-folder" class="toolbar-btn" data-tooltip="Scan and open local project folder">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+          </svg>
+          Open Folder
+        </button>
+
+        <!-- Open File Trigger -->
+        <button id="btn-open-file" class="toolbar-btn" data-tooltip="Open a single HTML file on canvas">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+          </svg>
+          Open File
+        </button>
+        
+        <div class="hud-divider"></div>
+        
+        <!-- Tool Selection Buttons -->
+        <button id="tool-select" class="toolbar-btn active" data-tooltip="Select Tool (V)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="3 11 22 2 13 21 11 13 3 11"/>
+          </svg>
+          Select
+        </button>
+        <button id="tool-pan" class="toolbar-btn" data-tooltip="Pan Tool (H or Space)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M8 12h8M12 8v8"/>
+          </svg>
+          Pan
+        </button>
+      </div>
+
+      <div class="topbar-section">
+        <!-- Zoom Controls -->
+        <div class="zoom-container">
+          <button id="zoom-out-btn" class="zoom-btn" data-tooltip="Zoom Out (Ctrl+Minus)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+          </button>
+          <div id="zoom-lvl" class="zoom-indicator">100%</div>
+          <button id="zoom-in-btn" class="zoom-btn" data-tooltip="Zoom In (Ctrl+Plus)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <line x1="12" y1="5" x2="12" y2="19"/>
+              <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="hud-divider"></div>
+
+        <!-- Global Utilities -->
+        <button id="btn-arrange" class="toolbar-btn" data-tooltip="Clean Grid Layout (Ctrl+L)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="9"/>
+            <rect x="14" y="3" width="7" height="5"/>
+            <rect x="14" y="12" width="7" height="9"/>
+            <rect x="3" y="16" width="7" height="5"/>
+          </svg>
+          Clean Layout
+        </button>
+        <button id="btn-export" class="toolbar-btn" data-tooltip="Export Layout JSON">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+          </svg>
+          Export
+        </button>
+        <button id="btn-import" class="toolbar-btn" data-tooltip="Import Layout JSON">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+          </svg>
+          Import
+        </button>
+        <button id="btn-shortcuts" class="toolbar-btn" data-tooltip="Keyboard Shortcuts (?)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/>
+          </svg>
+        </button>
+
+        <!-- Toggle Right Sidebar Button -->
+        <button id="btn-toggle-right-sidebar" class="toolbar-btn" data-tooltip="Toggle Right Sidebar (Ctrl+/)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+            <line x1="15" y1="3" x2="15" y2="21"/>
+          </svg>
+        </button>
+
+      </div>
+    </header>
+
+    <!-- WORKSPACE WINDOW -->
+    <div id="workspace-container">
+      
+      <!-- LEFT SIDEBAR: FILE EXPLORER -->
+      <aside id="sidebar-left" class="sidebar">
+        <div class="sidebar-header">
+          <div class="search-wrapper">
+            <input type="text" id="search-bar" class="search-input" placeholder="Search pages...">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="sidebar-tabs">
+          <div id="tab-files" class="sidebar-tab active">Pages & Folders</div>
+          <div id="tab-favorites" class="sidebar-tab">Favorites</div>
+        </div>
+
+        <div class="sidebar-content">
+          <!-- Directory Tree Panel -->
+          <div id="panel-files" class="panel-tab-content">
+            <div id="file-tree"></div>
+          </div>
+          
+          <!-- Favorites Panel -->
+          <div id="panel-favorites" class="panel-tab-content" style="display:none;">
+            <div id="favorites-list" style="padding: 8px 12px;"></div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- INFINITE CANVAS VIEWPORT -->
+      <main id="canvas-container" class="tool-select" tabindex="0">
+        <div id="canvas">
+          <!-- Dynamically generated Live Previews (.frame-card) will be spawned here -->
+        </div>
+
+        <!-- Floating HUD Canvas Quick Actions -->
+        <div id="canvas-hud" class="hud-card">
+          <button id="hud-pan" class="hud-btn" data-tooltip="Pan (H)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M15 18H9M12 6v12M6 12h12"/>
+            </svg>
+          </button>
+          <button id="hud-select" class="hud-btn active" data-tooltip="Select (V)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="3 11 22 2 13 21 11 13 3 11"/>
+            </svg>
+          </button>
+          <div class="hud-divider"></div>
+          <button id="hud-zoom-fit" class="hud-btn" data-tooltip="Zoom to Fit Selection (F)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M9 9h6v6H9z"/>
+            </svg>
+          </button>
+          <button id="hud-zoom-100" class="hud-btn" data-tooltip="Zoom to 100% (Ctrl+0)">
+            <span style="font-size: 10px; font-weight: bold;">1:1</span>
+          </button>
+          <div class="hud-divider"></div>
+          <button id="hud-clear" class="hud-btn" data-tooltip="Remove All Frames from Canvas">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="3 6 5 6 21 6M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Mini Map Overlay -->
+        <div id="minimap-container">
+          <div id="minimap-header">Minimap</div>
+          <div id="minimap-canvas-wrapper">
+            <div id="minimap-viewport"></div>
+            <!-- Scaled canvas boxes are drawn inside here via javascript -->
+          </div>
+        </div>
+
+        <!-- Keyboard Shortcuts Helper Overlay Panel -->
+        <div id="shortcuts-panel">
+          <h4 style="font-size: 12px; margin-bottom: 12px; font-weight: 600;">Keyboard Shortcuts</h4>
+          <div class="shortcut-row">
+            <span>Pan Canvas</span>
+            <span class="shortcut-keys"><kbd>Space</kbd> + <kbd>Drag</kbd></span>
+          </div>
+          <div class="shortcut-row">
+            <span>Zoom In/Out</span>
+            <span class="shortcut-keys"><kbd>Ctrl</kbd> + <kbd>Scroll</kbd></span>
+          </div>
+          <div class="shortcut-row">
+            <span>Select Tool</span>
+            <span class="shortcut-keys"><kbd>V</kbd></span>
+          </div>
+          <div class="shortcut-row">
+            <span>Pan Tool</span>
+            <span class="shortcut-keys"><kbd>H</kbd></span>
+          </div>
+          <div class="shortcut-row">
+            <span>Focus Selection</span>
+            <span class="shortcut-keys"><kbd>F</kbd></span>
+          </div>
+          <div class="shortcut-row">
+            <span>Zoom 100%</span>
+            <span class="shortcut-keys"><kbd>Ctrl</kbd> + <kbd>0</kbd></span>
+          </div>
+          <div class="shortcut-row">
+            <span>Delete Selected Frame</span>
+            <span class="shortcut-keys"><kbd>Del</kbd> / <kbd>Backspace</kbd></span>
+          </div>
+          <div class="shortcut-row">
+            <span>Grid Clean Arrange</span>
+            <span class="shortcut-keys"><kbd>Ctrl</kbd> + <kbd>L</kbd></span>
+          </div>
+          <div class="shortcut-row">
+            <span>Multi-Select</span>
+            <span class="shortcut-keys"><kbd>Shift</kbd> + <kbd>Click</kbd></span>
+          </div>
+        </div>
+
+      </main>
+
+      <!-- RIGHT SIDEBAR: INSPECTOR -->
+      <aside id="inspector-right" class="inspector">
+        
+        <!-- Context-Based Inspector Panel: Canvas Controls -->
+        <div id="inspector-canvas" class="inspector-section">
+          <h3>Canvas Settings</h3>
+          <div class="inspector-row">
+            <span class="inspector-label">Snap to Grid</span>
+            <label class="switch-control">
+              <input type="checkbox" id="grid-snap-toggle" checked>
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+          <div class="inspector-row">
+            <span class="inspector-label">Grid Size (px)</span>
+            <input type="number" id="grid-size-input" class="inspector-input" value="20" min="5" max="100">
+          </div>
+          <div class="inspector-row" style="margin-top: 14px;">
+            <span class="inspector-label">HTML Pages Found</span>
+            <span id="pages-found-count" class="badge">0</span>
+          </div>
+          <div class="inspector-row">
+            <span class="inspector-label">Active on Canvas</span>
+            <span id="active-frames-count" class="badge">0</span>
+          </div>
+        </div>
+
+        <!-- Context-Based Inspector Panel: Selected Frame Properties -->
+        <div id="inspector-selection" class="inspector-section" style="display:none;">
+          <h3>Selection Properties</h3>
+          
+          <div class="inspector-row" style="margin-bottom: 6px;">
+            <span class="inspector-label" style="font-weight: 500; font-size:12px;" id="inspect-frame-name">card.html</span>
+          </div>
+          <p id="inspect-frame-path" style="font-size: 11px; color: var(--text-muted); word-break: break-all; margin-bottom: 14px;">folder/card.html</p>
+
+          <div class="coordinate-grid">
+            <div class="coordinate-box">
+              <span class="coordinate-label">X</span>
+              <input type="number" id="inspect-x" class="coordinate-value">
+            </div>
+            <div class="coordinate-box">
+              <span class="coordinate-label">Y</span>
+              <input type="number" id="inspect-y" class="coordinate-value">
+            </div>
+            <div class="coordinate-box">
+              <span class="coordinate-label">W</span>
+              <input type="number" id="inspect-w" class="coordinate-value">
+            </div>
+            <div class="coordinate-box">
+              <span class="coordinate-label">H</span>
+              <input type="number" id="inspect-h" class="coordinate-value">
+            </div>
+          </div>
+
+          <div class="inspector-row">
+            <span class="inspector-label">Frame Interaction</span>
+            <label class="switch-control" data-tooltip="Enable clicking inside the iframe preview">
+              <input type="checkbox" id="frame-interact-toggle">
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+
+          <div style="display:flex; gap: 8px; margin-top: 16px;">
+            <button id="inspect-reload" class="toolbar-btn" style="flex:1; justify-content:center;">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+              </svg>
+              Reload Frame
+            </button>
+            <button id="inspect-delete" class="toolbar-btn" style="color:#e74c3c; border-color:transparent;">
+              Delete
+            </button>
+          </div>
+        </div>
+
+        <!-- Section: Folder Asset Preview List -->
+        <div id="inspector-assets" class="inspector-section" style="flex:1; display:flex; flex-direction:column; overflow:hidden;">
+          <h3>Directory Assets</h3>
+          <div id="assets-list-container" style="flex:1; overflow-y:auto; margin-top: 8px;">
+            <div id="assets-grid-content" class="assets-grid">
+              <!-- Dynamically populated images list from the frame's subdirectory -->
+            </div>
+            <p id="assets-empty-msg" style="font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 20px;">No folder selected or no images found in directory.</p>
+          </div>
+        </div>
+
+      </aside>
+
+    </div>
+
+  </div>
+
+  <!-- RIGHT-CLICK CONTEXT MENU -->
+  <div id="context-menu" class="context-menu">
+    <div class="context-item" id="ctx-interact">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+      <span>Toggle Interactivity</span>
+    </div>
+    <div class="context-item" id="ctx-reload">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+      <span>Reload Frame</span>
+    </div>
+    <div class="context-item" id="ctx-favorite">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      <span>Toggle Favorite</span>
+    </div>
+    <div class="context-item" id="ctx-duplicate">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      <span>Duplicate Frame</span>
+      <span class="context-shortcut">Ctrl+D</span>
+    </div>
+    <div class="context-divider"></div>
+    <div class="context-item" id="ctx-align">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M21 9H3M21 15H3M12 3v18"/></svg>
+      <span>Focus & Fit Selected</span>
+      <span class="context-shortcut">F</span>
+    </div>
+    <div class="context-item" id="ctx-delete">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+      <span style="color:#e74c3c;">Delete Frame</span>
+      <span class="context-shortcut">Backspace</span>
+    </div>
+    <div class="context-divider"></div>
+    <div class="context-item" id="ctx-canvas-arrange">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+      <span>Arrange Canvas Grid</span>
+      <span class="context-shortcut">Ctrl+L</span>
+    </div>
+    <div class="context-item" id="ctx-canvas-clear">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
+      <span>Clear All Previews</span>
+    </div>
+  </div>
+
+  <!-- SIDEBAR RIGHT-CLICK CONTEXT MENU -->
+  <div id="sidebar-context-menu" class="context-menu">
+    <div class="context-item" id="ctx-sidebar-rename">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      <span>Rename</span>
+    </div>
+    <div class="context-item" id="ctx-sidebar-duplicate">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      <span>Duplicate</span>
+    </div>
+    <div class="context-divider"></div>
+    <div class="context-item" id="ctx-sidebar-delete">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+      <span style="color:#e74c3c;">Delete</span>
+    </div>
+  </div>
+
+
+  <!-- INTERACTIVE DASHBOARD WELCOME MODAL (FIGMA STYLE) -->
+  <div id="welcome-overlay">
+    <div class="dashboard-window">
+      <!-- DASHBOARD SIDEBAR -->
+      <aside class="dashboard-sidebar">
+        <div class="dash-sidebar-header">
+          <div class="dash-logo">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+            </svg>
+            <span>STITCH CANVAS</span>
+          </div>
+        </div>
+        <nav class="dash-nav">
+          <div class="dash-nav-group">
+            <div class="dash-nav-title">Workspace</div>
+            <button class="dash-nav-btn active" data-target="home">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                <polyline points="9 22 9 12 15 12 15 22"/>
+              </svg>
+              Home
+            </button>
+            <button class="dash-nav-btn" data-target="recents">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="12 6 12 12 16 14"/>
+              </svg>
+              Recent Projects
+            </button>
+            <button class="dash-nav-btn" data-target="templates">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="7" height="9"/>
+                <rect x="14" y="3" width="7" height="5"/>
+                <rect x="14" y="12" width="7" height="9"/>
+                <rect x="3" y="16" width="7" height="5"/>
+              </svg>
+              Canvas Templates
+            </button>
+          </div>
+          <div class="dash-nav-group">
+            <div class="dash-nav-title">Resources</div>
+            <button class="dash-nav-btn" data-target="shortcuts">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="4" width="20" height="16" rx="2"/>
+                <line x1="6" y1="8" x2="6" y2="8"/>
+                <line x1="10" y1="8" x2="10" y2="8"/>
+                <line x1="14" y1="8" x2="14" y2="8"/>
+                <line x1="18" y1="8" x2="18" y2="8"/>
+                <line x1="6" y1="12" x2="6" y2="12"/>
+                <line x1="18" y1="12" x2="18" y2="12"/>
+                <line x1="10" y1="12" x2="14" y2="12"/>
+                <line x1="6" y1="16" x2="6" y2="16"/>
+                <line x1="10" y1="16" x2="14" y2="16"/>
+                <line x1="18" y1="16" x2="18" y2="16"/>
+              </svg>
+              Help & Shortcuts
+            </button>
+          </div>
+        </nav>
+        <div class="dash-sidebar-footer">
+          <span class="version">v1.2.0 (Offline)</span>
+        </div>
+      </aside>
+
+      <!-- DASHBOARD MAIN CONTENT -->
+      <main class="dashboard-main">
+        <!-- Close Button (only displayed when a project is loaded) -->
+        <button id="btn-close-dashboard" class="dash-close-btn" style="display: none;" title="Close Dashboard (Esc)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+
+        <!-- PANEL: HOME -->
+        <section id="dash-panel-home" class="dash-panel active">
+          <div class="dash-welcome-hero">
+            <h1>Welcome to Stitch Canvas</h1>
+            <p>Your offline visual hub for layout integration, preview, and parallel design explorer.</p>
+          </div>
+
+          <div class="dash-section">
+            <h2 class="dash-section-title">Quick Actions</h2>
+            <div class="dash-grid-cards">
+              <!-- Action Card 1: Select Directory -->
+              <div class="dash-action-card primary" id="btn-select-folder">
+                <div class="dash-card-icon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+                  </svg>
+                </div>
+                <div class="dash-card-info">
+                  <h3>Open Project Folder</h3>
+                  <p>Choose a local directory containing HTML designs to map pages on the canvas.</p>
+                </div>
+              </div>
+
+              <!-- Action Card 2: Import Layout JSON -->
+              <div class="dash-action-card" id="btn-import-layout-dash">
+                <div class="dash-card-icon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+                  </svg>
+                </div>
+                <div class="dash-card-info">
+                  <h3>Import Layout JSON</h3>
+                  <p>Load frame coordinate positions and favorites from a saved <code>.json</code> file.</p>
+                </div>
+              </div>
+
+              <!-- Action Card 3: Auto-Scan Server (Hidden by default, shown if API works) -->
+              <div class="dash-action-card" id="dash-act-auto-scan" style="display: none;">
+                <div class="dash-card-icon glower">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+                  </svg>
+                </div>
+                <div class="dash-card-info">
+                  <h3>Auto-Scan Server Root</h3>
+                  <p>Instantly map all files under the server directory (no folder picker prompt!).</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="dash-split-sections">
+            <!-- Left Split: Recents List -->
+            <div class="dash-split-left">
+              <div class="dash-section">
+                <div class="dash-section-header">
+                  <h2 class="dash-section-title">Recent Projects</h2>
+                  <button class="dash-link-btn" id="dash-link-recents-tab">View All</button>
+                </div>
+                <div id="dashboard-recents-list" class="dash-list-items">
+                  <!-- Dynamically populated recents list -->
+                  <div class="dash-empty-state">
+                    <p>No recent projects found</p>
+                    <span>Directories you scan will appear here.</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Split: Start Presets -->
+            <div class="dash-split-right">
+              <div class="dash-section">
+                <h2 class="dash-section-title">Templates</h2>
+                <div class="dash-templates-grid">
+                  <div class="dash-template-card active" id="tpl-dash-grid" data-template="grid">
+                    <div class="tpl-preview grid-layout">
+                      <span></span><span></span><span></span><span></span>
+                    </div>
+                    <h4>Grid Matrix</h4>
+                    <p>Auto-arrange all html screens in a neat grid matrix.</p>
+                  </div>
+                  <div class="dash-template-card" id="tpl-dash-flow" data-template="flow">
+                    <div class="tpl-preview flow-layout">
+                      <span></span>&rarr;<span></span>&rarr;<span></span>
+                    </div>
+                    <h4>Linear Flow</h4>
+                    <p>Line up pages in a horizontal sequential row.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PANEL: RECENTS -->
+        <section id="dash-panel-recents" class="dash-panel">
+          <div class="dash-panel-header">
+            <h2>Recent Projects</h2>
+            <p>Access folders scanned recently on this browser.</p>
+          </div>
+          <div id="dashboard-recents-grid" class="dash-recents-grid-large">
+            <!-- Dynamically populated large recents list -->
+            <div class="dash-empty-state">
+              <p>No recent projects found</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- PANEL: TEMPLATES -->
+        <section id="dash-panel-templates" class="dash-panel">
+          <div class="dash-panel-header">
+            <h2>Canvas Arrangement Presets</h2>
+            <p>Select how pages will organize themselves automatically on the infinite board.</p>
+          </div>
+          <div class="dash-templates-showcase">
+            <div class="dash-showcase-card" id="show-tpl-grid">
+              <div class="showcase-visual grid-layout">
+                <span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <div class="showcase-detail">
+                <h3>Auto Grid Matrix</h3>
+                <p>Calculates the optimal square root matrix distribution of your pages. Keeps spacing consistent and handles large quantities of files smoothly.</p>
+                <button class="scan-action-btn select-tpl-btn" data-template="grid">Apply Grid Template</button>
+              </div>
+            </div>
+
+            <div class="dash-showcase-card" id="show-tpl-flow">
+              <div class="showcase-visual flow-layout">
+                <span>Index</span><span>Login</span><span>Home</span><span>Details</span>
+              </div>
+              <div class="showcase-detail">
+                <h3>Linear User Flow</h3>
+                <p>Lays out all pages side by side in a single horizontal row, sorted sequentially. Perfect for showcasing screen onboarding progression, user flows, and narrative walks.</p>
+                <button class="scan-action-btn select-tpl-btn" data-template="flow">Apply Linear Flow</button>
+              </div>
+            </div>
+
+            <div class="dash-showcase-card" id="show-tpl-comparison">
+              <div class="showcase-visual comparison-layout">
+                <div class="col"><span>A1</span><span>A2</span></div>
+                <div class="col"><span>B1</span><span>B2</span></div>
+              </div>
+              <div class="showcase-detail">
+                <h3>Split Columns (Comparison)</h3>
+                <p>Splits layouts based on subdirectory path structures. Puts nested pages in parallel vertical columns, making comparisons of design versions, languages, or themes incredibly simple.</p>
+                <button class="scan-action-btn select-tpl-btn" data-template="comparison">Apply Comparison Columns</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PANEL: SHORTCUTS -->
+        <section id="dash-panel-shortcuts" class="dash-panel">
+          <div class="dash-panel-header">
+            <h2>Interactive Canvas Guide & Shortcuts</h2>
+            <p>Learn how to navigate and control the infinite canvas interface like a pro.</p>
+          </div>
+          <div class="dash-shortcuts-layout">
+            <div class="shortcut-category">
+              <h3>Camera Navigation</h3>
+              <div class="shortcut-detail-row">
+                <span class="keys"><kbd>Space</kbd> + Drag</span>
+                <span class="action">Pan Camera viewport</span>
+              </div>
+              <div class="shortcut-detail-row">
+                <span class="keys"><kbd>Ctrl</kbd> + Scroll</span>
+                <span class="action">Zoom Canvas relative to pointer position</span>
+              </div>
+              <div class="shortcut-detail-row">
+                <span class="keys"><kbd>Ctrl</kbd> + <kbd>0</kbd></span>
+                <span class="action">Reset Zoom to 100% (1:1)</span>
+              </div>
+              <div class="shortcut-detail-row">
+                <span class="keys"><kbd>F</kbd></span>
+                <span class="action">Focus camera on selected frame(s)</span>
+              </div>
+            </div>
+
+            <div class="shortcut-category">
+              <h3>Design Canvas Tools</h3>
+              <div class="shortcut-detail-row">
+                <span class="keys"><kbd>V</kbd></span>
+                <span class="action">Switch to Select Tool</span>
+              </div>
+              <div class="shortcut-detail-row">
+                <span class="keys"><kbd>H</kbd></span>
+                <span class="action">Switch to Pan Tool</span>
+              </div>
+              <div class="shortcut-detail-row">
+                <span class="keys"><kbd>Ctrl</kbd> + <kbd>L</kbd></span>
+                <span class="action">Clean grid arrange all workspace frames</span>
+              </div>
+              <div class="shortcut-detail-row">
+                <span class="keys"><kbd>Shift</kbd> + Click</span>
+                <span class="action">Select multiple frames at once</span>
+              </div>
+              <div class="shortcut-detail-row">
+                <span class="keys"><kbd>Del</kbd> / <kbd>Backspace</kbd></span>
+                <span class="action">Remove selected frame(s) from canvas</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+    
+    <!-- Hidden file input for webkitdirectory -->
+    <input type="file" id="folder-picker" webkitdirectory directory multiple style="display: none;">
+    <!-- Hidden file input for single HTML file -->
+    <input type="file" id="file-picker" accept=".html,.htm" style="display: none;">
+  </div>
+
+  <!-- Main JavaScript modules -->
+  <script src="app.js?v=1.2.1"></script>
+
+</body>
+</html>
